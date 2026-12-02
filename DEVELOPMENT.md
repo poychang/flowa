@@ -1,6 +1,6 @@
 # Flowa 開發狀態
 
-更新日期：2026-10-02。開發基準 main 已更新至 `1e91f0d`（PR #14 已合併），包含 Beta relay 啟動與重啟驗證。Linux relay 獨立發布包已合併；本分支新增前端／字型授權產物、字型雜湊檢查與離線驗證；停止在新倍率時的重建成本仍存在。實際 iPad 驗收與雲端部署仍未完成。
+更新日期：2026-12-02。開發基準為 main `74c333d`（PR #15 已合併），已包含前端／字型授權與 Linux relay 發布包。PR #16 曾合併至 `codex/frontend-license-notices`，未進入 main；本分支從最新 main 補入其前端發布包、設定隔離及 PWA 版本回復測試，待本 PR 合併才算完成主線整合。實際 iPad 驗收、停止縮放後重建尖峰改善與雲端部署仍未完成。
 
 工作副本位於 `C:/Users/Nova/Documents/Codex/2026-09-22/flowa`，規格來源為桌面 `code/flowa` 的文件。GitHub 為 https://github.com/poychang/flowa ，多人協作（PR #1）、PWA（PR #2）、跨瀏覽器回歸（PR #3）、房間重載／跨裝置模擬（PR #4）、HTTPS／WSS 工具（PR #5）及背景返回保護（PR #6）皆已合併。PR #6 包含 `ee77400` 修正：前景恢復失敗會斷開連線，避免其他協作者持續等待 ACK。
 
@@ -22,6 +22,8 @@ pnpm test:devices
 pnpm build
 pnpm test:pwa
 pnpm build:relay
+pnpm test:licenses
+# Linux 封裝與驗證方式見 docs/web-release.md、docs/relay-release.md
 ```
 
 `pnpm dev` 可只啟動單人前端。協作 URL、Origin、建置產物與重啟恢復操作見 [協作操作文件](docs/collaboration.md)。
@@ -52,7 +54,13 @@ pnpm build:relay
 
 - `package:relay`：Linux 專用、乾淨提交建置，封裝獨立正式依賴、授權原文與完整性 manifest；CI 解包至系統暫存目錄測試後提供 artifact。操作見 [發布包文件](docs/relay-release.md)。
 
-## 驗證結果
+## 驗證狀態（主線與候選版本）
+
+main `74c333d` 的 [Check](https://github.com/poychang/flowa/actions/runs/37184722328) 於 2026-10-04 通過。PR #16 原提交 `99c2cc7` 的 [Check](https://github.com/poychang/flowa/actions/runs/36976921541) 也曾通過，包含 8 項 PWA 測試與 Linux 前端發布包驗證，但該提交未進入 main。舊發布產物已無法取得，不能當作現在可下載的發布包。
+
+本次整合需重新執行完整 Check；新 PR 的 Checks 與該次 artifacts 是本次驗證依據。一般 PR 產物仍使用示範 origin，不得直接當作正式協作網站發布。合併 main 後，使用主線的成功 workflow 產物；指定真實網址的手動建置步驟見 [前端發布文件](docs/web-release.md)。
+
+### 歷史量測與回歸紀錄
 
 main `adbfae4` 的 [Check](https://github.com/poychang/flowa/actions/runs/36509605793) 已成功完成。以下數量取自該次 Ubuntu CI 紀錄，合計 100 項，不包含型別與建置步驟：
 
@@ -104,7 +112,7 @@ PR #10 已合併至 main `1ebf113`，PR #9 的效能工具與自動儲存改善�
 | --- | --- | --- |
 | 1 | 效能驗收與停止後重建尖峰 | 已完成 500／2,000 物件混合內容各五分鐘驗證，停止後仍有重建成本；接著確認目標裝置與可接受延遲、補實機量測，再評估分攤重建。大量不同圖片及綁定流程圖可另補負載場景 |
 | 2 | iPad／Safari 實機驗收 | 先準備裝置、LAN 位址與受信任憑證，再依 [環境文件](docs/testing/device-environment.md) 及 [驗收清單](docs/testing/device-acceptance.md) 記錄安裝、離線、鎖屏、鍵盤、旋轉及觸控筆結果 |
-| 3 | Beta 部署準備 | 已補正式啟動／health 工具與部署／回滾文件；已新增 Linux relay 包與包內授權；已新增[前端／字型授權彙整](docs/frontend-licenses.md)；接續目標環境部署演練，確認免費方案／區域／配額、真正冷啟動與安全檢查 |
+| 3 | Beta 部署準備 | 已補正式啟動／health 工具與部署／回滾文件；已新增 Linux relay 包與包內授權；已新增[前端／字型授權彙整](docs/frontend-licenses.md)；新增[前端發布包及 PWA 回復測試](docs/web-release.md)；接續目標環境部署演練，確認免費方案／區域／配額、真正冷啟動與安全檢查 |
 
 目前沒有建立雲端部署；不自動建立付費服務或擴容。完成上述驗證前，不將 MVP／Beta 標示為全面驗收完成。
 
